@@ -7,6 +7,7 @@ void main() {
   test('dummy data covers every initial content with complete quizzes', () {
     expect(dummyCategories, hasLength(8));
     expect(dummyContents, hasLength(16));
+    expect(dummyQuizzes, hasLength(80));
     expect(
       dummyContents.every((content) => content.status == 'verified'),
       isTrue,
@@ -21,7 +22,7 @@ void main() {
     for (final content in dummyContents) {
       expect(
         content.explanation.trim().split(RegExp(r'\n\s*\n')),
-        hasLength(greaterThanOrEqualTo(3)),
+        hasLength(3),
         reason: content.id,
       );
       final sourceUri = Uri.tryParse(content.sourceUrl);
@@ -31,7 +32,7 @@ void main() {
       final quizzes = dummyQuizzes
           .where((quiz) => quiz.knowledgeId == content.id)
           .toList();
-      expect(quizzes, hasLength(2), reason: content.id);
+      expect(quizzes, hasLength(5), reason: content.id);
 
       for (final quiz in quizzes) {
         final options = dummyQuizOptions

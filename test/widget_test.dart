@@ -64,25 +64,41 @@ void main() {
     await tester.ensureVisible(find.text('Pelajari Lebih Lanjut →'));
     await tester.tap(find.text('Pelajari Lebih Lanjut →'));
     await tester.pumpAndSettle();
-    await tester.dragFrom(const Offset(180, 600), const Offset(0, -500));
-    await tester.pumpAndSettle();
+    for (
+      var scroll = 0;
+      scroll < 4 && tester.getTopLeft(find.text('Mulai Kuis →')).dy > 650;
+      scroll++
+    ) {
+      await tester.dragFrom(const Offset(180, 600), const Offset(0, -500));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('Mulai Kuis →'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Soal 1 dari'), findsOneWidget);
+    expect(find.text('Soal 1 dari 5'), findsOneWidget);
 
-    await tester.tap(find.byType(QuizOptionTile).first);
-    await tester.pumpAndSettle();
-    expect(find.byType(FeedbackCard), findsOneWidget);
+    for (var questionIndex = 0; questionIndex < 5; questionIndex++) {
+      await tester.ensureVisible(find.byType(QuizOptionTile).first);
+      await tester.tap(find.byType(QuizOptionTile).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(FeedbackCard), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Soal Berikutnya →'));
-    await tester.tap(find.text('Soal Berikutnya →'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(QuizOptionTile).first);
-    await tester.pumpAndSettle();
+      final nextAction = questionIndex == 4
+          ? 'Lihat Skor'
+          : 'Soal Berikutnya →';
+      final nextActionFinder = find.text(nextAction);
+      await tester.ensureVisible(nextActionFinder);
+      for (
+        var scroll = 0;
+        scroll < 3 && tester.getCenter(nextActionFinder).dy > 650;
+        scroll++
+      ) {
+        await tester.dragFrom(const Offset(180, 600), const Offset(0, -200));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text(nextAction));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.ensureVisible(find.text('Lihat Skor'));
-    await tester.tap(find.text('Lihat Skor'));
-    await tester.pumpAndSettle();
     expect(find.text('Kuis selesai!'), findsOneWidget);
     expect(find.text('Kembali ke Beranda'), findsOneWidget);
 
