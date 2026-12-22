@@ -26,9 +26,9 @@ class HomeScreen extends StatelessWidget {
               .where((item) => item.id == content.categoryId)
               .firstOrNull
               ?.name;
-    final isBookmarked = content != null && state.bookmarks.any(
-      (item) => item.knowledgeId == content.id,
-    );
+    final isBookmarked =
+        content != null &&
+        state.bookmarks.any((item) => item.knowledgeId == content.id);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
@@ -53,17 +53,39 @@ class HomeScreen extends StatelessWidget {
             ),
           )
         else
-          _DailyContentCard(
-            content: content,
-            category: category ?? 'Lainnya',
-            isBookmarked: isBookmarked,
-            onBookmark: () => state.toggleBookmark(content.id),
-            onLearnMore: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => DeepDiveScreen(content: content),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeInOutCubic,
+            alignment: Alignment.topCenter,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 320),
+              reverseDuration: const Duration(milliseconds: 220),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.025),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: _DailyContentCard(
+                key: ValueKey(content.id),
+                content: content,
+                category: category ?? 'Lainnya',
+                isBookmarked: isBookmarked,
+                onBookmark: () => state.toggleBookmark(content.id),
+                onLearnMore: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DeepDiveScreen(content: content),
+                  ),
+                ),
+                onRefresh: () => state.refreshDailyContent(),
               ),
             ),
-            onRefresh: () => state.refreshDailyContent(),
           ),
       ],
     );
@@ -72,6 +94,7 @@ class HomeScreen extends StatelessWidget {
 
 class _DailyContentCard extends StatelessWidget {
   const _DailyContentCard({
+    super.key,
     required this.content,
     required this.category,
     required this.isBookmarked,
@@ -99,10 +122,7 @@ class _DailyContentCard extends StatelessWidget {
             children: [
               CategoryBadge(category: category),
               const Spacer(),
-              BookmarkButton(
-                isBookmarked: isBookmarked,
-                onPressed: onBookmark,
-              ),
+              BookmarkButton(isBookmarked: isBookmarked, onPressed: onBookmark),
             ],
           ),
           const SizedBox(height: 12),
