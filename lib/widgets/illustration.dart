@@ -22,13 +22,13 @@ class Illustration extends StatelessWidget {
     final style = CategoryStyle.of(category);
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: SizedBox(
+      child: Image.asset(
+        imagePath,
         width: double.infinity,
-        height: height,
-        child: Image.asset(
-          imagePath,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => ColoredBox(
+        fit: BoxFit.fitWidth,
+        errorBuilder: (context, error, stackTrace) => SizedBox(
+          height: height,
+          child: ColoredBox(
             color: style.backgroundColor,
             child: Center(
               child: Icon(
