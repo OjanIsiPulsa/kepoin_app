@@ -7,7 +7,7 @@ const dummyContents = <KnowledgeContent>[
     title: 'Langit Biru Bukan Kebetulan—Ini Trik Cahaya!',
     fact: 'Udara lebih mudah menyebarkan cahaya biru—itulah salah satu alasan langit tampak biru.',
     explanation: 'Pernah menengadah dan bertanya kenapa langit tidak putih seperti cahaya Matahari? Sebenarnya, cahaya Matahari tampak putih karena merupakan campuran banyak warna dengan panjang gelombang berbeda. Saat memasuki atmosfer, cahaya itu bertemu molekul gas yang jauh lebih kecil daripada tetesan awan, lalu tersebar ke berbagai arah. Penyebaran oleh partikel kecil ini disebut hamburan Rayleigh, dan di sinilah trik warna langit dimulai.\n\nCahaya biru memiliki panjang gelombang lebih pendek daripada cahaya merah, sehingga molekul udara lebih mudah menghamburkannya. Cahaya biru yang tersebar bergerak ke banyak arah dan sampai ke mata dari hampir seluruh kubah langit. Itu sebabnya langit terlihat biru, bukan karena warna laut dipantulkan ke atas. Cahaya biru yang kita lihat datang dari atmosfer di atas kita, bukan dari satu titik atau benda tertentu.\n\nMenjelang senja, cahaya Matahari menempuh jalur atmosfer yang lebih panjang sebelum sampai ke mata. Dalam perjalanan itu, banyak cahaya biru tersebar menjauh dari garis pandang, sementara warna merah dan jingga lebih banyak tersisa untuk kita lihat. Jadi warna langit berubah mengikuti perjalanan cahaya: saat Matahari tinggi, biru mendominasi; saat terbenam, warna hangat mengambil panggung.',
-    image: 'assets/images/langit_biru.jpeg',
+    image: 'assets/images/langit_biru.png',
     sourceUrl: 'https://spaceplace.nasa.gov/blue-sky/en/',
     status: 'verified',
   ),
