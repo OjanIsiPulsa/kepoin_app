@@ -13,6 +13,8 @@ class StorageService {
   static const quizAttemptsKey = 'quiz_attempts';
   static const bookmarksKey = 'bookmarks';
   static const dailyContentKey = 'daily_content';
+  static const _readHistoryMigrationKey = 'read_history_migration_version';
+  static const _readHistoryMigrationVersion = 1;
 
   Future<bool> containsKey(String key) async {
     final preferences = await SharedPreferences.getInstance();
@@ -32,6 +34,23 @@ class StorageService {
 
   Future<void> saveHistory(List<UserHistory> history) =>
       _writeList(userHistoryKey, history, (item) => item.toJson());
+
+  Future<bool> isReadHistoryMigrationComplete() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getInt(_readHistoryMigrationKey) ==
+        _readHistoryMigrationVersion;
+  }
+
+  Future<void> completeReadHistoryMigration() async {
+    final preferences = await SharedPreferences.getInstance();
+    final saved = await preferences.setInt(
+      _readHistoryMigrationKey,
+      _readHistoryMigrationVersion,
+    );
+    if (!saved) {
+      throw StateError('Could not persist read history migration version.');
+    }
+  }
 
   Future<List<QuizAttempt>> loadQuizAttempts({
     List<QuizAttempt> fallback = const [],

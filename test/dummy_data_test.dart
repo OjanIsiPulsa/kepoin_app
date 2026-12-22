@@ -19,6 +19,15 @@ void main() {
     );
 
     for (final content in dummyContents) {
+      expect(
+        content.explanation.trim().split(RegExp(r'\n\s*\n')),
+        hasLength(greaterThanOrEqualTo(3)),
+        reason: content.id,
+      );
+      final sourceUri = Uri.tryParse(content.sourceUrl);
+      expect(sourceUri?.scheme, 'https', reason: content.id);
+      expect(sourceUri?.host.isNotEmpty, isTrue, reason: content.id);
+
       final quizzes = dummyQuizzes
           .where((quiz) => quiz.knowledgeId == content.id)
           .toList();

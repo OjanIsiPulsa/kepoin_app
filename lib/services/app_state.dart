@@ -48,6 +48,11 @@ class AppState extends ChangeNotifier {
       ..addAll(await _contentRepository.loadContents());
     final contentIds = _contents.map((content) => content.id).toSet();
 
+    if (!await _storage.isReadHistoryMigrationComplete()) {
+      await _storage.saveHistory([]);
+      await _storage.completeReadHistoryMigration();
+    }
+
     _history
       ..clear()
       ..addAll(
@@ -74,9 +79,6 @@ class AppState extends ChangeNotifier {
         : _findContent(savedDailyContent['contentId']!);
     if (savedContent != null && savedContent.status == 'verified') {
       _dailyContent = savedContent;
-      if (!_history.any((entry) => entry.knowledgeId == savedContent.id)) {
-        await _recordViewedContent(savedContent);
-      }
     } else {
       await _chooseDailyContent(notify: false);
     }
@@ -101,10 +103,6 @@ class AppState extends ChangeNotifier {
       categoryId: categoryId,
       excludeId: excludeId,
     );
-    if (content != null) {
-      await _recordViewedContent(content);
-      notifyListeners();
-    }
     return content;
   }
 
@@ -203,7 +201,6 @@ class AppState extends ChangeNotifier {
     );
     _dailyContent = content;
     if (content != null) {
-      await _recordViewedContent(content);
       await _storage.saveDailyContent(
         date: _dateKey(_clock()),
         contentId: content.id,

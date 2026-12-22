@@ -7,9 +7,11 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:kepoin_app/app.dart';
+import 'package:kepoin_app/services/app_state.dart';
 import 'package:kepoin_app/widgets/feedback_card.dart';
 import 'package:kepoin_app/widgets/quiz_option_tile.dart';
 
@@ -31,7 +33,7 @@ void main() {
   testWidgets('Learning flow stays inside the home navigator', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -39,10 +41,21 @@ void main() {
     await tester.pumpWidget(const KepoinApp());
     await tester.pumpAndSettle();
 
+    final appState = Provider.of<AppState>(
+      tester.element(find.text('Pelajari Lebih Lanjut →')),
+      listen: false,
+    );
+    final dailyContentId = appState.dailyContent!.id;
+    expect(appState.history, isEmpty);
+
     await tester.ensureVisible(find.text('Pelajari Lebih Lanjut →'));
     await tester.tap(find.text('Pelajari Lebih Lanjut →'));
     await tester.pumpAndSettle();
     expect(find.text('Sumber referensi'), findsOneWidget);
+    expect(
+      appState.history.map((entry) => entry.knowledgeId),
+      contains(dailyContentId),
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -51,7 +64,8 @@ void main() {
     await tester.ensureVisible(find.text('Pelajari Lebih Lanjut →'));
     await tester.tap(find.text('Pelajari Lebih Lanjut →'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Mulai Kuis →'));
+    await tester.dragFrom(const Offset(180, 600), const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mulai Kuis →'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Soal 1 dari'), findsOneWidget);

@@ -98,6 +98,26 @@ void main() {
     await tester.tap(find.text('Verifikasi'));
     await tester.pumpAndSettle();
     expect(find.text('Menunggu'), findsNothing);
+
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hapus konten?'), findsOneWidget);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+    expect(find.text('Konten Baru Uji'), findsNWidgets(2));
+
+    await tester.tap(find.text('Hapus'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hapus').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Konten Baru Uji'), findsOneWidget);
+    expect(find.text('Tidak ada konten yang cocok.'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Menu admin'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kembali ke Aplikasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('KEPOIN'), findsOneWidget);
   });
 
   testWidgets('Admin layout remains usable with large system text', (

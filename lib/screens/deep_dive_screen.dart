@@ -15,14 +15,40 @@ import '../widgets/illustration.dart';
 import '../widgets/primary_button.dart';
 import 'quiz_screen.dart';
 
-class DeepDiveScreen extends StatelessWidget {
+class DeepDiveScreen extends StatefulWidget {
   const DeepDiveScreen({super.key, required this.content});
 
   final KnowledgeContent content;
 
   @override
+  State<DeepDiveScreen> createState() => _DeepDiveScreenState();
+}
+
+class _DeepDiveScreenState extends State<DeepDiveScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _markViewed();
+    });
+  }
+
+  Future<void> _markViewed() async {
+    try {
+      await context.read<AppState>().markViewed(widget.content.id);
+    } on Exception catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Gagal menyimpan riwayat materi: $error')),
+        );
+      }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final content = widget.content;
     final category = dummyCategories
         .where((item) => item.id == content.categoryId)
         .firstOrNull
@@ -90,7 +116,7 @@ class DeepDiveScreen extends StatelessWidget {
 
   void _startQuiz(BuildContext context) {
     final quizzes = dummyQuizzes
-        .where((quiz) => quiz.knowledgeId == content.id)
+        .where((quiz) => quiz.knowledgeId == widget.content.id)
         .toList();
     if (quizzes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -100,7 +126,7 @@ class DeepDiveScreen extends StatelessWidget {
     }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => QuizScreen(content: content, quizzes: quizzes),
+        builder: (_) => QuizScreen(content: widget.content, quizzes: quizzes),
       ),
     );
   }
