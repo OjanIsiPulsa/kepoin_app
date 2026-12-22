@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 
-enum AdminSection { dashboard, content, quizzes, categories }
+enum AdminSection { content, quizzes }
 
 class AdminSubNav extends StatelessWidget {
   const AdminSubNav({
@@ -15,10 +15,8 @@ class AdminSubNav extends StatelessWidget {
   final ValueChanged<AdminSection> onSelected;
 
   static const _sections = [
-    (section: AdminSection.dashboard, label: 'Dashboard'),
     (section: AdminSection.content, label: 'Konten'),
     (section: AdminSection.quizzes, label: 'Kuis'),
-    (section: AdminSection.categories, label: 'Kategori'),
   ];
 
   @override
