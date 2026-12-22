@@ -1,0 +1,44 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kepoin_app/data/dummy_categories.dart';
+import 'package:kepoin_app/data/dummy_contents.dart';
+import 'package:kepoin_app/data/dummy_quizzes.dart';
+
+void main() {
+  test('dummy data covers every initial content with complete quizzes', () {
+    expect(dummyCategories, hasLength(8));
+    expect(dummyContents, hasLength(16));
+    expect(
+      dummyContents.every((content) => content.status == 'verified'),
+      isTrue,
+    );
+    expect(
+      dummyContents.every(
+        (content) => content.image.startsWith('assets/images/'),
+      ),
+      isTrue,
+    );
+
+    for (final content in dummyContents) {
+      final quizzes = dummyQuizzes
+          .where((quiz) => quiz.knowledgeId == content.id)
+          .toList();
+      expect(quizzes, hasLength(2), reason: content.id);
+
+      for (final quiz in quizzes) {
+        final options = dummyQuizOptions
+            .where((option) => option.quizId == quiz.id)
+            .toList();
+        expect(options, hasLength(4), reason: quiz.id);
+        expect(
+          options.where((option) => option.isCorrect),
+          hasLength(1),
+          reason: quiz.id,
+        );
+        expect(
+          options.every((option) => option.explanation.isNotEmpty),
+          isTrue,
+        );
+      }
+    }
+  });
+}

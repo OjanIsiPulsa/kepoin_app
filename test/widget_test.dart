@@ -1,0 +1,79 @@
+// This is a basic Flutter widget test.
+//
+// To perform an interaction with a widget in your test, use the WidgetTester
+// utility in the flutter_test package. For example, you can send tap and scroll
+// gestures. You can also use WidgetTester to find child widgets in the widget
+// tree, read text, and verify that the values of widget properties are correct.
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:kepoin_app/app.dart';
+import 'package:kepoin_app/widgets/feedback_card.dart';
+import 'package:kepoin_app/widgets/quiz_option_tile.dart';
+
+void main() {
+  testWidgets('Main shell displays its tabs', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const KepoinApp());
+
+    await tester.pumpAndSettle();
+    expect(find.text('KEPOIN'), findsOneWidget);
+    expect(find.text('Jelajah Acak'), findsOneWidget);
+    expect(find.text('Koleksi Saya'), findsOneWidget);
+
+    await tester.tap(find.text('Koleksi Saya'));
+    await tester.pumpAndSettle();
+    expect(find.text('Koleksi Saya'), findsNWidgets(2));
+  });
+
+  testWidgets('Learning flow stays inside the home navigator', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const KepoinApp());
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Pelajari Lebih Lanjut →'));
+    await tester.tap(find.text('Pelajari Lebih Lanjut →'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sumber referensi'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajari Lebih Lanjut →'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Pelajari Lebih Lanjut →'));
+    await tester.tap(find.text('Pelajari Lebih Lanjut →'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mulai Kuis →'));
+    await tester.tap(find.text('Mulai Kuis →'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Soal 1 dari'), findsOneWidget);
+
+    await tester.tap(find.byType(QuizOptionTile).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(FeedbackCard), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Soal Berikutnya →'));
+    await tester.tap(find.text('Soal Berikutnya →'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(QuizOptionTile).first);
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Lihat Skor'));
+    await tester.tap(find.text('Lihat Skor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kuis selesai!'), findsOneWidget);
+    expect(find.text('Kembali ke Beranda'), findsOneWidget);
+
+    await tester.tap(find.text('Kembali ke Beranda'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pelajari Lebih Lanjut →'), findsOneWidget);
+  });
+}
